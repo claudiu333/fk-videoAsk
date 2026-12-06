@@ -109,7 +109,12 @@ export const Dashboard: React.FC = () => {
 
       if (error) throw error
 
-      setSelectedResponse(response)
+      const signedResponses = await Promise.all(response.responses.map(async (item) => {
+        const { data, error } = await supabase.storage.from('candidate-videos').createSignedUrl(item.video_url, 900)
+        if (error) throw error
+        return { ...item, video_url: data.signedUrl }
+      }))
+      setSelectedResponse({ ...response, responses: signedResponses })
       setResponseQuestions(questionsData || [])
       setShowResponseModal(true)
     } catch (error) {
@@ -569,7 +574,7 @@ export const Dashboard: React.FC = () => {
                                   src={response.video_url} 
                                   controls 
                                   className="w-full rounded-lg bg-gray-900 shadow-md"
-                                  onError={() => console.error('Video load error for URL:', response.video_url)}
+                                  onError={() => console.error('Video load error')}
                                 />
                               </div>
                             ) : (
