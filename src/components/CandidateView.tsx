@@ -98,9 +98,9 @@ export const CandidateView: React.FC = () => {
 
     try {
       // Upload video
-      const sanitizedEmail = email.replace(/[^a-zA-Z0-9@.-]/g, '_')
+      const responseId = crypto.randomUUID()
       const sanitizedFileName = sanitizeFileName(`${currentQuestionIndex}_${Date.now()}.webm`)
-      const fileName = `responses/${interview!.id}/${sanitizedEmail}/${sanitizedFileName}`
+      const fileName = `responses/${interview!.id}/${responseId}/${sanitizedFileName}`
       
       // Validate video file
       const videoFile = new File([currentVideoBlob], sanitizedFileName, { type: 'video/webm' })
@@ -111,20 +111,16 @@ export const CandidateView: React.FC = () => {
       }
       
       const { error: uploadError } = await supabase.storage
-        .from('videos')
+        .from('candidate-videos')
         .upload(fileName, currentVideoBlob)
 
       if (uploadError) throw uploadError
 
-      // Get public URL
-      const { data: { publicUrl } } = supabase.storage
-        .from('videos')
-        .getPublicUrl(fileName)
 
       // Save response
       const newResponse: QuestionResponse = {
         question_id: questions[currentQuestionIndex].id,
-        video_url: publicUrl,
+        video_url: fileName,
         answered_at: new Date().toISOString()
       }
 
