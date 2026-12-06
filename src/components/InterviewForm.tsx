@@ -28,7 +28,7 @@ export const InterviewForm: React.FC<InterviewFormProps> = React.memo(({ onInter
   const { user } = useAuth()
 
   const generateUniqueUrl = () => {
-    return Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15)
+    return crypto.randomUUID()
   }
 
   const addQuestion = () => {
